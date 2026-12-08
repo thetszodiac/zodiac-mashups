@@ -213,6 +213,37 @@ select:focus {
 .card-footer a:hover {
     color: #514844;
 }
+
+
+/* Save card button */
+.save-wrapper {
+    text-align: center;
+    margin: 30px auto 0;
+}
+
+.save-card {
+    padding: 10px 23px;
+    border: 1px solid #cfc6c0;
+    border-radius: 2px;
+    background: transparent;
+    color: #514844;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.save-card:hover {
+    background: #514844;
+    color: #fffdfa;
+}
+
+.save-card:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 /* Main footer */
 .footer {
     text-align: center;
@@ -337,6 +368,13 @@ by <a href="https://thetszodiac.tumblr.com/" target="_blank">thetszodiac.tumblr.
 </div>
 
 </div>
+
+<div class="save-wrapper">
+    <button class="save-card" id="saveCardButton" onclick="saveCard()">
+        save my card ↓
+    </button>
+</div>
+
 </div>
 
 <p class="footer">
@@ -346,6 +384,8 @@ Back to <a href="https://thetszodiac.tumblr.com/" target="_blank">The TS Zodiac<
 </p>
 
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
 
@@ -795,6 +835,77 @@ document.getElementById("mashupDescription").textContent =
 
 }
 
+
+
+/* Save the results card as an image */
+
+async function saveCard() {
+
+    const card = document.querySelector(".results-card");
+    const button = document.getElementById("saveCardButton");
+
+    if (!window.html2canvas) {
+        alert("Something went wrong loading the image generator. Please try again.");
+        return;
+    }
+
+    const sun = document.getElementById("sun").value;
+    const moon = document.getElementById("moon").value;
+
+    button.disabled = true;
+    button.textContent = "creating your card...";
+
+    try {
+
+        await document.fonts.ready;
+
+        const canvas = await html2canvas(card, {
+            backgroundColor: "#fffdfa",
+            scale: 2,
+            useCORS: true,
+            logging: false
+        });
+
+        const filename =
+            `surprise-song-oracle-${sun}-${moon}.png`
+            .toLowerCase()
+            .replace(/\s+/g, "-");
+
+        canvas.toBlob(function(blob) {
+
+            if (!blob) {
+                alert("Sorry, your image couldn't be created. Please try again.");
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.download = filename;
+            link.href = url;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        }, "image/png");
+
+    } catch (error) {
+
+        console.error("Image generation failed:", error);
+        alert("Sorry, something went wrong saving your card. Please try again.");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "save my card ↓";
+
+    }
+}
+
+    
 </script>
 </body>
 </html>
