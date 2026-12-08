@@ -855,12 +855,33 @@ async function saveCard() {
 
         await document.fonts.ready;
 
-        const canvas = await html2canvas(card, {
-            backgroundColor: "#fffdfa",
-            scale: 2,
-            useCORS: true,
-            logging: false
-        });
+        
+const canvas = await html2canvas(card, {
+    backgroundColor: "#fffdfa",
+    scale: 2,
+    useCORS: true,
+    logging: false,
+
+    onclone: (clonedDoc) => {
+
+        const clonedCard =
+            clonedDoc.querySelector(".results-card");
+
+        /* Remove entrance animation */
+        clonedCard.classList.remove("show");
+
+        /* Force full opacity */
+        clonedCard.style.opacity = "1";
+        clonedCard.style.transform = "none";
+        clonedCard.style.animation = "none";
+
+        /* Preserve original colours */
+        clonedCard.style.backgroundColor = "#fffdfa";
+        clonedCard.style.color = "#3d3835";
+
+    }
+});
+
 
         const blob = await new Promise(resolve =>
             canvas.toBlob(resolve, "image/png")
